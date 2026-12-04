@@ -147,12 +147,10 @@ export function isAnthropicMessagesRequestBody(
     issues.push(`output_config: expected an object with effort string, got ${describe(output_config)}`);
   }
 
-  if (messages !== undefined) {
-    if (!Array.isArray(messages)) {
-      issues.push(`messages: expected an array, got ${describe(messages)}`);
-    } else {
-      messages.forEach((message, i) => checkMessage(message, i, issues));
-    }
+  if (!Array.isArray(messages)) {
+    issues.push(`messages: expected an array, got ${describe(messages)}`);
+  } else {
+    messages.forEach((message, i) => checkMessage(message, i, issues));
   }
 
   if (system !== undefined && typeof system !== "string") {

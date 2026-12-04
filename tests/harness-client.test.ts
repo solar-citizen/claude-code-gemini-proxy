@@ -1,4 +1,5 @@
 import {test,expect,beforeEach,afterEach} from 'bun:test';
+import {config} from '../src/config';
 import {callGeminiStrict} from '../src/gemini/client';
 const original=globalThis.fetch;
 beforeEach(()=>{globalThis.fetch=(async()=>{throw new Error('UNEXPECTED OUTBOUND');}) as unknown as typeof fetch;});
@@ -6,7 +7,7 @@ afterEach(()=>{globalThis.fetch=original;});
 const invoke=(signal=new AbortController().signal,deadlineMs=30,maxBytes=1000)=>callGeminiStrict({},'gemini-3.5-flash-lite',{signal,deadlineMs,maxBytes});
 test('one send uses fixed endpoint, first key, no redirects and HIGH body unchanged',async()=>{
  let count=0;
- globalThis.fetch=(async(url:string|URL|Request,options?:RequestInit)=>{count++;expect(String(url)).toBe('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent');expect(options?.redirect).toBe('error');expect(new Headers(options?.headers).get('x-goog-api-key')).toBe('synthetic-test-key');return Response.json({ok:true});}) as unknown as typeof fetch;
+ globalThis.fetch=(async(url:string|URL|Request,options?:RequestInit)=>{count++;expect(String(url)).toBe('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent');expect(options?.redirect).toBe('error');expect(new Headers(options?.headers).get('x-goog-api-key')).toBe(config.geminiApiKey);return Response.json({ok:true});}) as unknown as typeof fetch;
  expect(await invoke()).toEqual({ok:true});expect(count).toBe(1);
 });
 for(const status of [400,401,403,404,429,408,500,502,302]) test('HTTP '+status+' is sanitized and never retried',async()=>{
