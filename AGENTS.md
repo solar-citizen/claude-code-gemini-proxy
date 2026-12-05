@@ -246,3 +246,23 @@ truth for past specs, decisions, and progress — not chat history, not "the
 model probably remembers."
 
 Treat it as archive only.
+
+## Model availability and session selection
+
+Read the repository-root `MODEL_AVAILABILITY.md` at session startup and reread it before recommending the next task. This owner-maintained, Git-ignored file defines the current model availability, supported reasoning efforts, remaining quotas, and resource constraints.
+
+Select the least resource-intensive available configuration reasonably sufficient for the task, considering complexity, expected quality, rework, context continuity, and remaining capacity.
+
+When recommending the next meaningful task, specify:
+
+- **Environment:** Codex, Claude Code, or Antigravity.
+- **Model:** exact model name or ID.
+- **Effort:** supported reasoning effort.
+- **New session:** Yes or No, with a brief justification.
+- **Task:** ready-to-use prompt or exact next action.
+
+Prefer continuing the current session when its context remains useful. Recommend a new session only when justified by independence, context quality, task boundaries, or a necessary environment change.
+
+Do not automatically launch other agents, switch providers, incur additional costs, or modify the availability file without owner authorization. If the file is missing or outdated, report the limitation without unnecessarily blocking routine work.
+
+Include the execution context in every generated next-task prompt, and follow the post-task quota feedback and snapshot update procedures defined in MODEL_AVAILABILITY.md. Keep quota updates non-blocking and avoid unnecessary owner interaction.
